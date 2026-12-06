@@ -609,7 +609,7 @@ private func parseNativeGraphQLQueryOperation(
             nextToken: try extractOptionalStringArgument("nextToken", from: arguments, fieldName: "searchPosts"),
             startTime: try extractOptionalStringArgument("startTime", from: arguments, fieldName: "searchPosts"),
             endTime: try extractOptionalStringArgument("endTime", from: arguments, fieldName: "searchPosts"),
-            readOptions: try extractPostReadOptions(from: arguments, fieldName: "searchPosts"),
+            readOptions: try extractSelectedPostReadOptions(from: arguments, document: document, operationType: operationType, fieldName: "searchPosts"),
             replyExpansion: try extractReplyExpansion(
                 from: document,
                 operationType: operationType,

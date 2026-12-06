@@ -67,7 +67,9 @@ func queryItems(_ items: [String: String]) -> String {
 func timelineQueryItems(
     _ additionalItems: [String: String],
     includeTweetFields: Bool = true,
-    includeOwnerMetrics: Bool = false
+    includeOwnerMetrics: Bool = false,
+    includeAuthors: Bool = true,
+    includeMedia: Bool = true
 ) -> String {
     var items = additionalItems
     if includeTweetFields {
@@ -76,10 +78,16 @@ func timelineQueryItems(
             tweetFields += ",organic_metrics,promoted_metrics"
         }
         items["tweet.fields"] = tweetFields
-        items["expansions"] = "author_id,attachments.media_keys,referenced_tweets.id"
-        items["media.fields"] = "alt_text,duration_ms,height,media_key,preview_image_url,type,url,variants,width"
+        var expansions: [String] = []
+        if includeAuthors { expansions.append("author_id") }
+        if includeMedia {
+            expansions.append("attachments.media_keys")
+            items["media.fields"] = "alt_text,duration_ms,height,media_key,preview_image_url,type,url,variants,width"
+        }
+        expansions.append("referenced_tweets.id")
+        items["expansions"] = expansions.joined(separator: ",")
     }
-    items["user.fields"] = "id,name,username"
+    if includeAuthors { items["user.fields"] = "id,name,username" }
     return queryItems(items)
 }
 

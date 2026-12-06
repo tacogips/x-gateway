@@ -57,7 +57,7 @@ func parseExtendedParityQueryOperation(
             userId: try extractStringArgument("userId", from: arguments, fieldName: "likedPosts"),
             maxResults: try extractOptionalIntArgument("maxResults", from: arguments, defaultValue: 10, minimum: 5, maximum: 100, fieldName: "likedPosts"),
             paginationToken: try extractOptionalStringArgument("paginationToken", from: arguments, fieldName: "likedPosts"),
-            readOptions: try extractPostReadOptions(from: arguments, fieldName: "likedPosts"),
+            readOptions: try extractSelectedPostReadOptions(from: arguments, document: document, operationType: operationType, fieldName: "likedPosts"),
             replyExpansion: try extractReplyExpansion(from: document, operationType: operationType, selectionPath: "likedPosts.posts")
         )
     }
