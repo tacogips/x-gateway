@@ -250,7 +250,7 @@ extension XGatewayLiveExecutor {
             method: "GET",
             url: try xAPIURL(
                 path: "/2/users/\(urlPathEscape(userId))/liked_tweets",
-                query: extendedPostPageQuery(maxResults: maxResults, paginationToken: paginationToken)
+                query: extendedPostPageQuery(maxResults: maxResults, paginationToken: paginationToken, readOptions: readOptions)
             ),
             authorization: authorization,
             body: nil
@@ -479,10 +479,10 @@ private func extendedUserPageQuery(maxResults: Int, paginationToken: String?) ->
     return userPageQueryItems(items)
 }
 
-func extendedPostPageQuery(maxResults: Int, paginationToken: String?) -> String {
+func extendedPostPageQuery(maxResults: Int, paginationToken: String?, readOptions: XGatewayPostReadOptions = .init()) -> String {
     var items = ["max_results": String(maxResults)]
     extendedCopyIfPresent(paginationToken, to: "pagination_token", into: &items)
-    return timelineQueryItems(items)
+    return timelineQueryItems(items, includeAuthors: readOptions.includeAuthors, includeMedia: readOptions.includeMedia)
 }
 
 private func extendedListPageQuery(maxResults: Int, paginationToken: String?) -> String {

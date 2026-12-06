@@ -219,7 +219,10 @@ extension XGatewayLiveExecutor {
                 method: "GET",
                 url: try xAPIURL(
                     path: "/2/tweets/search/recent",
-                    query: timelineQueryItems(recentSearchParameters(query: query, maxResults: maxResults, sinceId: sinceId, nextToken: nextToken, startTime: startTime, endTime: endTime))
+                    query: timelineQueryItems(
+                        recentSearchParameters(query: query, maxResults: maxResults, sinceId: sinceId, nextToken: nextToken, startTime: startTime, endTime: endTime),
+                        includeAuthors: options.includeAuthors, includeMedia: options.includeMedia
+                    )
                 ),
                 authorization: authorization,
                 body: nil

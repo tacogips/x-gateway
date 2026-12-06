@@ -14,12 +14,16 @@ enum GraphQLArgumentSet {
     ])
 }
 
-func extractPostReadOptions(from document: String, fieldName: String) throws -> XGatewayPostReadOptions {
+func extractPostReadOptions(
+    from document: String, fieldName: String, includeAuthors: Bool = true, includeMedia: Bool = true
+) throws -> XGatewayPostReadOptions {
     return XGatewayPostReadOptions(
         mediaRootDir: try extractOptionalStringArgument("mediaRootDir", from: document, fieldName: fieldName),
         downloadMedia: try extractOptionalBoolArgument("downloadMedia", from: document, defaultValue: true, fieldName: fieldName),
         forceDownload: try extractOptionalBoolArgument("forceDownload", from: document, defaultValue: false, fieldName: fieldName),
-        includePromoted: try extractOptionalBoolArgument("includePromoted", from: document, defaultValue: false, fieldName: fieldName)
+        includePromoted: try extractOptionalBoolArgument("includePromoted", from: document, defaultValue: false, fieldName: fieldName),
+        includeAuthors: includeAuthors,
+        includeMedia: includeMedia
     )
 }
 
@@ -424,4 +428,28 @@ func extractOptionalStringArrayArgument(
         throw validation("\(fieldName).\(name) must contain between \(minimum) and \(maximum) values.")
     }
     return values
+}
+
+/// Preserve fields selected anywhere on a post or one of its references.
+func extractSelectedPostReadOptions(
+    from arguments: String, document: String, operationType: XGatewayGraphQLOperationType, fieldName: String
+) throws -> XGatewayPostReadOptions {
+    func fieldNames(in selection: String) throws -> Set<String> {
+        var names: Set<String> = []
+        for field in try graphQLRootFields(in: selection) {
+            names.insert(field.name)
+            if let child = field.selectionLiteral {
+                try names.formUnion(fieldNames(in: child))
+            }
+        }
+        return names
+    }
+    let selection = try graphQLSelectionLiteral(in: document, operationType: operationType, selectionPath: fieldName)
+    let names = try selection.map { try fieldNames(in: $0) } ?? []
+    return try extractPostReadOptions(
+        from: arguments, fieldName: fieldName,
+        includeAuthors: names.contains("author"),
+        includeMedia: !names.isDisjoint(with: ["media", "mediaAvailability", "mediaCoverageComplete"])
+            || ["mediaRootDir", "forceDownload"].contains { rangeOfGraphQLArgument($0, in: arguments) != nil }
+    )
 }

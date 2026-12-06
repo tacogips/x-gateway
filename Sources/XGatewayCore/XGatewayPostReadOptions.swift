@@ -3,17 +3,23 @@ public struct XGatewayPostReadOptions: Sendable {
     public let downloadMedia: Bool
     public let forceDownload: Bool
     public let includePromoted: Bool
+    let includeAuthors: Bool
+    let includeMedia: Bool
 
     public init(
         mediaRootDir: String? = nil,
         downloadMedia: Bool = true,
         forceDownload: Bool = false,
-        includePromoted: Bool = false
+        includePromoted: Bool = false,
+        includeAuthors: Bool = true,
+        includeMedia: Bool = true
     ) {
         self.mediaRootDir = nonBlank(mediaRootDir)
         self.downloadMedia = downloadMedia
         self.forceDownload = forceDownload
         self.includePromoted = includePromoted
+        self.includeAuthors = includeAuthors
+        self.includeMedia = includeMedia
     }
 
     func withDefaultMediaRootDir(_ defaultMediaRootDir: String?) -> XGatewayPostReadOptions {
@@ -21,7 +27,9 @@ public struct XGatewayPostReadOptions: Sendable {
             mediaRootDir: mediaRootDir ?? defaultMediaRootDir,
             downloadMedia: downloadMedia,
             forceDownload: forceDownload,
-            includePromoted: includePromoted
+            includePromoted: includePromoted,
+            includeAuthors: includeAuthors,
+            includeMedia: includeMedia
         )
     }
 }
